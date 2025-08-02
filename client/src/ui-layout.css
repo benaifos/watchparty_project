@@ -1,0 +1,402 @@
+/* =======================================
+   UI LAYOUT SYSTEM - WatchParty.fr
+   ======================================= */
+
+/* Z-INDEX HIERARCHY - Variables CSS pour une hiérarchie claire */
+:root {
+  --z-game-scene: 1;
+  --z-ui-base: 100;
+  --z-ui-controls: 200;
+  --z-ui-panels: 300;
+  --z-ui-modals: 400;
+  --z-ui-tooltips: 500;
+  --z-ui-debug: 999;
+}
+
+/* =======================================
+   ZONES DE POSITIONNEMENT
+   ======================================= */
+
+/* Zone de base pour tous les éléments UI */
+.ui-element {
+  position: fixed;
+  pointer-events: auto;
+  font-family: Arial, sans-serif;
+}
+
+/* ZONES PRINCIPALES */
+.ui-zone-top-left {
+  top: 20px;
+  left: 20px;
+}
+
+.ui-zone-top-right {
+  top: 20px;
+  right: 20px;
+}
+
+.ui-zone-bottom-left {
+  bottom: 20px;
+  left: 20px;
+}
+
+.ui-zone-bottom-right {
+  bottom: 20px;
+  right: 20px;
+}
+
+
+
+.ui-zone-center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* ZONES SECONDAIRES pour éviter les conflits */
+.ui-zone-top-left-secondary {
+  top: 80px;
+  left: 20px;
+}
+
+.ui-zone-top-right-secondary {
+  top: 80px;
+  right: 20px;
+}
+
+.ui-zone-bottom-right-secondary {
+  bottom: 80px;
+  right: 20px;
+}
+
+/* =======================================
+   NIVEAUX DE Z-INDEX
+   ======================================= */
+
+/* Niveau 1 - Scène de jeu */
+.z-game-scene {
+  z-index: var(--z-game-scene);
+}
+
+/* Niveau 2 - Éléments UI de base */
+.z-ui-base {
+  z-index: var(--z-ui-base);
+}
+
+/* Niveau 3 - Contrôles UI */
+.z-ui-controls {
+  z-index: var(--z-ui-controls);
+}
+
+/* Niveau 4 - Panneaux UI */
+.z-ui-panels {
+  z-index: var(--z-ui-panels);
+}
+
+/* Niveau 5 - Modales */
+.z-ui-modals {
+  z-index: var(--z-ui-modals);
+}
+
+/* Niveau 6 - Tooltips */
+.z-ui-tooltips {
+  z-index: var(--z-ui-tooltips);
+}
+
+/* Niveau Debug - Toujours au-dessus */
+.z-ui-debug {
+  z-index: var(--z-ui-debug);
+}
+
+/* =======================================
+   COMPOSANTS SPÉCIFIQUES
+   ======================================= */
+
+/* Debug Panel - Top Left */
+.debug-panel {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: var(--z-ui-debug);
+  background-color: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 10px;
+  border-radius: 5px;
+  max-width: 300px;
+  transition: max-width 0.3s ease;
+}
+
+.debug-panel.expanded {
+  max-width: 500px;
+}
+
+/* Reaction System - Top Right */
+.reaction-system {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: var(--z-ui-controls);
+}
+
+/* Chat System - Bottom Right */
+.chat-system {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: var(--z-ui-controls);
+}
+
+/* Stream Controls - Bottom Left */
+.stream-controls {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: var(--z-ui-controls);
+}
+
+
+
+/* Moderation Panel - Modal Center */
+.moderation-panel-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-ui-modals);
+}
+
+/* Player UI - Bottom Left Secondary */
+.player-ui {
+  position: fixed;
+  bottom: 80px;
+  left: 20px;
+  z-index: var(--z-ui-base);
+}
+
+/* Game Instructions - Bottom Center */
+.game-instructions {
+  position: fixed;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-ui-base);
+  background: rgba(0, 0, 0, 0.7);
+  padding: 8px 16px;
+  border-radius: 20px;
+  backdrop-filter: blur(5px);
+}
+
+.instruction-info {
+  color: white;
+  font-size: 12px;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* =======================================
+   BOUTONS UI STANDARDISÉS
+   ======================================= */
+
+.ui-button {
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--gray-700);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  transition: all 0.3s ease;
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-game);
+}
+
+.ui-button:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--gray-600);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-game), var(--shadow-lg);
+}
+
+.ui-button.primary {
+  background: linear-gradient(135deg, #4a90e2, #357abd);
+}
+
+.ui-button.primary:hover {
+  background: linear-gradient(135deg, #357abd, #4a90e2);
+}
+
+.ui-button.danger {
+  background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+}
+
+.ui-button.danger:hover {
+  background: linear-gradient(135deg, #ee5a24, #ff6b6b);
+}
+
+.ui-button.moderation {
+  background: var(--bg-card);
+  border: 1px solid var(--gray-700);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-game);
+  font-weight: bold;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+  margin-right: 14px;
+  transition: all 0.3s ease;
+}
+
+.ui-button.moderation:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--gray-600);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-game), var(--shadow-lg);
+}
+
+/* =======================================
+   GROUPES DE BOUTONS
+   ======================================= */
+
+.ui-button-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ui-button-group.horizontal {
+  flex-direction: row;
+}
+
+/* Groupe de boutons top-right */
+.ui-buttons-top-right {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: var(--z-ui-controls);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* =======================================
+   RESPONSIVE DESIGN
+   ======================================= */
+
+@media (max-width: 768px) {
+  /* Réduire les marges sur mobile */
+  .ui-zone-top-left,
+  .ui-zone-top-right,
+  .ui-zone-bottom-left,
+  .ui-zone-bottom-right {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+  }
+
+  /* Réduire la taille des boutons */
+  .ui-button {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  /* Adapter le debug panel */
+  .debug-panel {
+    max-width: 250px;
+  }
+
+  .debug-panel.expanded {
+    max-width: 90vw;
+  }
+}
+
+/* =======================================
+   ANIMATIONS ET TRANSITIONS
+   ======================================= */
+
+/* Animation d'entrée pour les éléments UI */
+.ui-element {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Animation pour les changements de zone */
+.ui-zone-transition {
+  transition: all 0.3s ease;
+}
+
+/* =======================================
+   UTILITAIRES
+   ======================================= */
+
+/* Désactiver les événements de pointeur */
+.ui-no-pointer {
+  pointer-events: none;
+}
+
+/* Centrage absolu */
+.ui-center-absolute {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Pleine largeur/hauteur */
+.ui-full-screen {
+  width: 100vw;
+  height: 100vh;
+}
+
+/* Arrière-plan blur */
+.ui-backdrop-blur {
+  backdrop-filter: blur(10px);
+} 
+
+/* =======================================
+   BOUTONS SPÉCIALISÉS
+   ======================================= */
+
+/* Bouton de changement de skin - Style cohérent avec contrôles stream */
+.ui-button.skin-selector {
+  background: var(--bg-card);
+  border: 1px solid var(--gray-700);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-game);
+  margin-bottom: 10px;
+  margin-right: 10px;
+  margin-left: 25px;
+  transition: all 0.3s ease;
+  color: var(--text-primary);
+}
+
+.ui-button.skin-selector:hover:not(:disabled) {
+  background: var(--bg-tertiary);
+  border-color: var(--gray-600);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-game), var(--shadow-lg);
+}
+
+.ui-button.skin-selector:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Styles pour les boutons alignés */
+.ui-buttons-top-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+} 

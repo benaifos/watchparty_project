@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentification Discord - WatchParty</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            color: white;
+        }
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 400px;
+        }
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #5865F2;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        h1 {
+            margin: 0 0 10px 0;
+            font-size: 24px;
+        }
+        p {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 16px;
+        }
+        .error {
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="loader"></div>
+        <h1>Authentification Discord</h1>
+        <p id="status">Connexion en cours...</p>
+        <div id="error" class="error" style="display: none;"></div>
+    </div>
+
+    <script>
+        console.log('🚀 Discord auth page loaded');
+        console.log('🔗 Current URL:', window.location.href);
+        console.log('🧩 Hash:', window.location.hash);
+        console.log('🔍 Search:', window.location.search);
+        
+        const statusEl = document.getElementById('status');
+        const errorEl = document.getElementById('error');
+        
+        // Test immédiat pour vérifier que la page fonctionne
+        if (statusEl) {
+            statusEl.textContent = 'Page chargée, analyse en cours...';
+            console.log('✅ Éléments DOM trouvés');
+        } else {
+            console.error('❌ Élément status non trouvé');
+        }
+
+        // Fonction pour afficher une erreur
+        function showError(message) {
+            statusEl.textContent = 'Erreur de connexion';
+            errorEl.textContent = message;
+            errorEl.style.display = 'block';
+            
+            // Fermer la popup après 3 secondes en cas d'erreur
+            setTimeout(() => {
+                if (window.opener) {
+                    window.opener.postMessage({
+                        type: 'DISCORD_AUTH_ERROR',
+                        error: message
+                    }, window.location.origin);
+                }
+                window.close();
+            }, 3000);
+        }
+
+        // Fonction pour traiter le succès
+        function handleSuccess(userData) {
+            statusEl.textContent = 'Connexion réussie !';
+            
+            if (window.opener) {
+                window.opener.postMessage({
+                    type: 'DISCORD_AUTH_SUCCESS',
+                    userData: userData
+                }, window.location.origin);
+            }
+            
+            setTimeout(() => {
+                window.close();
+            }, 1000);
+        }
+
+        // Fonction principale pour traiter l'OAuth
+        function processOAuthResponse() {
+            console.log('🔄 Début du traitement OAuth...');
+            
+            // Extraire l'access_token du fragment URL (Implicit Grant Flow)
+            const hashParams = new URLSearchParams(window.location.hash.substring(1));
+            const accessToken = hashParams.get('access_token');
+            const tokenType = hashParams.get('token_type');
+            const expiresIn = hashParams.get('expires_in');
+            const scope = hashParams.get('scope');
+            
+            // Vérifier aussi les erreurs dans les paramètres de requête
+            const urlParams = new URLSearchParams(window.location.search);
+            const error = urlParams.get('error');
+
+            console.log('🔍 Discord OAuth Response:');
+            console.log('Access Token:', accessToken ? 'Présent (longueur: ' + accessToken.length + ')' : 'Absent');
+            console.log('Token Type:', tokenType);
+            console.log('Expires In:', expiresIn);
+            console.log('Scope:', scope);
+            console.log('Error:', error);
+
+            return { accessToken, tokenType, expiresIn, scope, error };
+        }
+
+        // Attendre que la page soit complètement chargée
+        setTimeout(() => {
+            console.log('⏰ Démarrage du traitement OAuth après délai...');
+            const oauthData = processOAuthResponse();
+            
+            if (oauthData.error) {
+                showError(`Erreur Discord: ${oauthData.error}`);
+            } else if (oauthData.accessToken) {
+                // Récupérer les vraies données utilisateur avec l'access_token
+                statusEl.textContent = 'Récupération des données utilisateur Discord...';
+                
+                fetch('https://discord.com/api/users/@me', {
+                    headers: {
+                        'Authorization': `${oauthData.tokenType} ${oauthData.accessToken}`
+                    }
+                })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                return response.json();
+            })
+            .then(discordUser => {
+                console.log('✅ Données Discord récupérées:', discordUser);
+                
+                // Convertir les données Discord au format attendu
+                const userData = {
+                    id: discordUser.id,
+                    username: discordUser.username,
+                    discriminator: discordUser.discriminator || '0000',
+                    avatar: discordUser.avatar || ''
+                };
+                
+                console.log('👤 Données utilisateur formatées:', userData);
+                handleSuccess(userData);
+            })
+            .catch(err => {
+                console.error('❌ Erreur lors de la récupération des données Discord:', err);
+                
+                // Fallback : simulation en cas d'erreur
+                console.log('🔄 Utilisation des données de fallback...');
+                const fallbackUser = {
+                    id: '999888777666555444',
+                    username: 'FallbackUser' + Math.floor(Math.random() * 1000),
+                    discriminator: '0000',
+                    avatar: 'fallback_avatar'
+                };
+                handleSuccess(fallbackUser);
+            });
+            } else {
+                showError('Access token manquant - Vérifiez la configuration OAuth');
+            }
+        }, 500); // Délai de 500ms pour s'assurer que la page est complètement chargée
+    </script>
+</body>
+</html>

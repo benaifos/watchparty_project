@@ -1,0 +1,320 @@
+:root {
+  font-family: var(--font-family-primary);
+  line-height: var(--leading-normal);
+  font-weight: var(--font-normal);
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Modern Link Styles */
+a {
+  font-weight: var(--font-medium);
+  color: var(--brand-primary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--brand-primary-light);
+}
+
+/* Base Layout */
+body,
+html,
+#app {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+}
+
+/* Typography */
+h1 {
+  font-size: var(--text-3xl);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-tight);
+  color: var(--text-primary);
+}
+
+h2 {
+  font-size: var(--text-2xl);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+}
+
+h3 {
+  font-size: var(--text-xl);
+  font-weight: var(--font-medium);
+  color: var(--text-secondary);
+}
+
+/* Modern Button Base */
+button {
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  font-family: var(--font-family-primary);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  box-shadow: var(--shadow-md);
+}
+
+button:hover {
+  background: var(--gray-700);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-1px);
+}
+
+button:focus,
+button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.3);
+}
+
+/* Nametags */
+.nametag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-family: var(--font-family-primary);
+  color: var(--text-primary);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+  user-select: none;
+  background: var(--bg-card);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--gray-700);
+}
+
+.nametag-text {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  margin-bottom: var(--space-1);
+}
+
+.nametag-color {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.nametag-class {
+  font-size: var(--text-xs);
+  color: var(--brand-secondary);
+  font-style: italic;
+}
+
+/* Cursor styles */
+body.cursor-locked {
+  cursor: none;
+}
+
+/* Game UI - Health & Mana Bars */
+.health-bar-container {
+  position: fixed;
+  bottom: var(--space-5);
+  left: var(--space-5);
+  width: 250px;
+  height: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--gray-700);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  z-index: var(--z-ui-base);
+  box-shadow: var(--shadow-game);
+  backdrop-filter: blur(10px);
+}
+
+.health-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--health), var(--health-bg));
+  transition: width var(--transition-normal);
+  position: relative;
+}
+
+.health-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  animation: shimmer 2s infinite;
+}
+
+.mana-bar-container {
+  position: fixed;
+  bottom: 80px;
+  left: var(--space-5);
+  width: 250px;
+  height: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--gray-700);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  z-index: var(--z-ui-base);
+  box-shadow: var(--shadow-game);
+  backdrop-filter: blur(10px);
+}
+
+.mana-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--mana), var(--mana-bg));
+  transition: width var(--transition-normal);
+  position: relative;
+}
+
+.mana-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  animation: shimmer 2s infinite;
+}
+
+/* Damage Effects */
+@keyframes damage-flash {
+  0% {
+    background-color: rgba(239, 68, 68, 0.6);
+  }
+  100% {
+    background-color: rgba(239, 68, 68, 0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.damage-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: var(--z-ui-base);
+}
+
+.damage-flash {
+  animation: damage-flash 0.4s ease-out;
+}
+
+/* Player Status */
+.player-status {
+  position: fixed;
+  bottom: 120px;
+  left: var(--space-5);
+  color: var(--text-primary);
+  font-family: var(--font-family-primary);
+  font-size: var(--text-sm);
+  background: var(--bg-card);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--gray-700);
+  box-shadow: var(--shadow-game);
+  z-index: var(--z-ui-base);
+}
+
+.player-name {
+  font-weight: var(--font-bold);
+  margin-bottom: var(--space-2);
+  font-size: var(--text-lg);
+  color: var(--text-primary);
+}
+
+.player-health,
+.player-mana {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gray-600);
+  border-radius: var(--radius-sm);
+  transition: background var(--transition-fast);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gray-500);
+}
+
+/* Selection */
+::selection {
+  background: var(--brand-primary);
+  color: var(--text-primary);
+}
+
+/* Focus Ring */
+.focus-ring {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.3);
+}
+
+/* Animations */
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(124, 58, 237, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(124, 58, 237, 0.6);
+  }
+}
+
+.pulse-glow {
+  animation: pulse-glow 2s infinite;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .health-bar-container,
+  .mana-bar-container {
+    width: 200px;
+    left: var(--space-4);
+  }
+  
+  .player-status {
+    left: var(--space-4);
+    padding: var(--space-3);
+  }
+  
+  .nametag {
+    padding: var(--space-1) var(--space-2);
+  }
+}
